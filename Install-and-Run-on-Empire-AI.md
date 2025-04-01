@@ -7,7 +7,7 @@ mkdir mlReconnection
 cd mlReconnection
 
 ## allocate a bunch of cores for the python install
-salloc -N 1 -n 30 -p rpi -A rpi -t120
+salloc -N 1 -n 30 -p rpi -A rpi -t120 # don't need a gpu for the install
 
 ## create python install script
 cat << EOF > installPython.sh
