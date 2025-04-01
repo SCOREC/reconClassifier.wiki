@@ -1,3 +1,5 @@
+The following instructions will install the reconClassifier and its dependencies on the Empire AI alpha system: https://empireai.freshdesk.com/support/solutions
+
 ```
 mkdir mlReconnection
 cd mlReconnection
