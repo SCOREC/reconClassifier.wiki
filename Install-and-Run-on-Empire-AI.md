@@ -1,5 +1,7 @@
 The following instructions will install the reconClassifier and its dependencies on the Empire AI alpha system: https://empireai.freshdesk.com/support/solutions
 
+## Initial Install and Test
+
 ```
 mkdir mlReconnection
 cd mlReconnection
@@ -57,4 +59,19 @@ python reconClassifier/XPointMLTest.py \
 --paramFile=$data/pkpm_2d_turb_p2-params.txt \
 --xptCacheDir=$data/cache \
 --trainFrameFirst 1 --trainFrameLast 2 --validationFrameFirst 2 --validationFrameLast 3 --epochs 2 --minTrainingLoss 0
+```
+
+## Running
+
+```
+salloc -N 1 -n 1 -p rpi -A  rpi -t360 --gpus-per-node=1
+# wait for job
+cd mlReconnection
+source envPython.sh 
+
+data=/mnt/lustre/rpi/smithc11/spaceWeatherNsfCssi/mlReconnection/1024Res_v0
+python reconClassifier/XPointMLTest.py \
+--paramFile=$data/pkpm_2d_turb_p2-params.txt \
+--xptCacheDir=$data/cache \
+--epochs 2000 --plot
 ```
