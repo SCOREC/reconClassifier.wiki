@@ -1,23 +1,58 @@
 ```
 mkdir mlReconnection
 cd mlReconnection
-## allocate a compute node with a lot of cores
-## CREATE python install script
+
+## allocate a bunch of cores for the python install
+salloc -N 1 -n 30 -p rpi -A rpi -t120
+
+## create python install script
+cat << EOF > installPython.sh
+wget https://www.python.org/ftp/python/3.13.2/Python-3.13.2.tgz
+tar xf Python-3.13.2.tgz
+cd Python-3.13.2
+./configure --prefix=$PWD/install
+make -j 30 install
+EOF
+
 chmod +x installPython.sh 
 ./installPython.sh 
-vi envPython.sh
-source envPython.sh 
-echo "import ctypes" | python3.13 --
-## CREATE pgkyl install script
+
+## test the install
+export PATH=$PATH:$root/Python-3.13.2/install/bin/
+echo "import ctypes" | python3.13 -- #should exit silently
+
+## create pgkyl install script
+cat << EOF > installPgkyl.sh
+python3.13 -m venv pgkyl
+source pgkyl/bin/activate
+git clone https://github.com/ammarhakim/postgkyl.git
+cd postgkyl/
+pip install -e .[adios,test]
+EOF
+
 chmod +x installPgkyl.sh 
 ./installPgkyl.sh 
-git clone -b cws/rotateAndReflect git@github.com:SCOREC/reconClassifier
-source pgkyl/bin/activate
+
+## create an environment file for python
+cat << EOF > envPython.sh
+root=$PWD/mlReconnection
+export PATH=$PATH:$root/Python-3.13.2/install/bin/
+export PYTHONPATH=$PYTHONPATH:$root/pgkylFrontEnd
+source $root/pgkyl/bin/activate
+EOF
+
+source envPython.sh 
+
+## install pytorch packages
 pip install torch
 pip install torchvision
 pip install --upgrade pip
-## CREATE testPgkylTorch.py
-python testPgkylTorch.py 
-cd reconClassifier/
-export PYTHONPATH=$PYTHONPATH:$PWD/pgkylFrontEnd
+
+## clone and test reconClassifier
+git clone -b cws/rotateAndReflect git@github.com:SCOREC/reconClassifier
+data=/mnt/lustre/rpi/smithc11/spaceWeatherNsfCssi/mlReconnection/1024Res_v0
+python reconClassifier/XPointMLTest.py \
+--paramFile=$data/pkpm_2d_turb_p2-params.txt \
+--xptCacheDir=$data/cache \
+--trainFrameFirst 1 --trainFrameLast 2 --validationFrameFirst 2 --validationFrameLast 3 --epochs 2 --minTrainingLoss 0
 ```
