@@ -37,6 +37,9 @@ EOF
 chmod +x installPgkyl.sh 
 ./installPgkyl.sh 
 
+## clone pgkylFrontEnd
+git clone -b cws/scorec git@github.com:scorec/pgkylFrontEnd.git
+
 ## create an environment file for python
 cat << EOF > envPython.sh
 root=$PWD/mlReconnection
