@@ -66,6 +66,34 @@ python reconClassifier/XPointMLTest.py \
 
 ## Running
 
+### Batch - good for long training runs
+
+Create the job script
+
+```
+cat << EOF > trainingJob.sh
+#!/bin/bash
+cd $HOME/mlReconnection
+source envPython.sh 
+
+data=/mnt/lustre/rpi/smithc11/spaceWeatherNsfCssi/mlReconnection/1024Res_v0
+python reconClassifier/XPointMLTest.py \
+--paramFile=$data/pkpm_2d_turb_p2-params.txt \
+--xptCacheDir=$data/cache \
+--epochs 2000 --plot
+EOF
+
+chmod +x trainingJob.sh
+```
+
+Submit the job:
+
+```
+sbatch -N 1 -n 8 -p rpi -A  rpi -t360 --gpus-per-node=1 ./trainingJob.sh
+```
+
+### Interactive - good for development and testing
+
 ```
 salloc -N 1 -n 1 -p rpi -A  rpi -t360 --gpus-per-node=1
 # wait for job
