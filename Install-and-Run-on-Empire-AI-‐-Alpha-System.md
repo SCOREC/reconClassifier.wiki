@@ -92,6 +92,11 @@ Submit the job:
 sbatch -N 1 -n 8 -p rpi -A  rpi -t360 --gpus-per-node=1 ./trainingJob.sh
 ```
 
+monitor your job
+```
+watch -n 60 squeue -u $USER
+```
+
 ### Interactive - good for development and testing
 
 ```
